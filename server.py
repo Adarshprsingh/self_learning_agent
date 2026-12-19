@@ -186,6 +186,28 @@ SCENE = (
         "https://unpkg.com/three@0.169.0/build/three.module.min.js",
         "/three.module.min.js",
     )
+    # Customize the served launch screen while preserving the ThreeUI export.
+    .replace("Kindling", "Loading")
+    .replace("Still kindling", "Loading")
+    .replace("Loading the workshop", "Loading Fabson")
+    .replace("KIBORI — back", "Fabson — back")
+    .replace(">KIBORI<i", ">Fabson<i")
+    .replace('class="lk-word">KIBORI', 'class="lk-word">FABSON')
+    .replace(
+        "</head>", "<style>" + (WEB / "launch.css").read_text() + "</style></head>"
+    )
+    .replace(
+        '<div class="kindle-label"',
+        '<div class="launch-name">FABSON</div><div class="kindle-label"',
+    )
+    .replace("${EDGE}", "${EDGE}\n" + (WEB / "launch.glsl").read_text(), 1)
+    .replace(
+        "if(length(p)/maxR-Tv>0.25){ gl_FragColor=vec4(0.0,0.0,0.0,1.0);",
+        "vec3 fire=launchFire(uv,uTime)*(1.-smoothstep(.335,.36,uProg));"
+        "if(length(p)/maxR-Tv>0.25){ gl_FragColor=vec4(srgb(aces(fire)),1.0);",
+        1,
+    )
+    .replace("srgb(aces(col))", "srgb(aces(col+fire))", 1)
     .replace("</body>", '<script src="/kibori-form.js"></script></body>')
 )
 

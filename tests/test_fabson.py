@@ -51,6 +51,11 @@ class FabsonTest(unittest.TestCase):
         self.assertNotIn("https://unpkg.com", scene.text)
         self.assertNotIn("allow-forms", scene.headers["content-security-policy"])
         self.assertIn('src="/kibori-form.js"', scene.text)
+        self.assertIn('class="launch-name">FABSON</div>', scene.text)
+        self.assertIn("<span>Loading</span>", scene.text)
+        self.assertNotIn("kindling", scene.text.lower())
+        self.assertIn("vec3 launchFire(", scene.text)
+        self.assertIn("srgb(aces(col+fire))", scene.text)
         self.assertEqual(self.client.get("/kibori-form.js").status_code, 200)
         for path in ("/three.module.min.js", "/landing-pages/kibori-assets/art-0.svg"):
             asset = self.client.get(path)

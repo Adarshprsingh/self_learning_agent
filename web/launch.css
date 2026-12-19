@@ -1,0 +1,28 @@
+#kindle { background: radial-gradient(ellipse at bottom, #8e2705, #1f0801 46%, #030100); }
+#kindle .launch-name {
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font: 400 min(16vw, 24vh, 190px)/1 var(--serif);
+  letter-spacing: .13em;
+  padding-left: .13em;
+  color: #fff1dc;
+  text-shadow: 0 2px 10px #2a0900, 0 0 .36em #ff742277;
+  transition: opacity .4s;
+}
+#kindle.lit .launch-name { opacity: 0; }
+#kindle .kindle-label {
+  top: calc(49% + min(11vw, 17vh, 134px));
+  color: #ffe2c3;
+  text-shadow: 0 1px 5px #1e0700;
+}
+#kindle .kindle-label b { color: #fff6e7; }
+#kindle .kindle-label b::after { content: "%"; }
+#kindle .kindle-label::before {
+  content: "";
+  position: absolute;
+  inset: -24px -46px;
+  background: radial-gradient(ellipse, #150500ed 10%, #150500a6 48%, transparent 72%);
+  z-index: -1;
+}
