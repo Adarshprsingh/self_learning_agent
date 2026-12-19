@@ -1,8 +1,8 @@
-# Foxsan · Personal study workspace
+# Fabson · Personal study workspace
 
-Foxsan combines a Python tool-calling assistant with a study planner, searchable notes, flashcards, a focus timer and a calculator. Run the dashboard locally without an API key. Enable Groq for conversational AI and learning from corrections.
+Fabson combines a Python tool-calling assistant with a study planner, searchable notes, flashcards, a focus timer and a calculator. Run the dashboard locally without an API key. Enable Groq for conversational AI and learning from corrections.
 
-![Foxsan dashboard](docs/workspace.png)
+![Fabson dashboard](docs/workspace.png)
 
 ## Start the dashboard
 
@@ -23,7 +23,11 @@ venv/bin/python -m pip install -r requirements-web.txt
 venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 in your browser. The dashboard uses plain JavaScript and CSS. No Node build is required. Stop the server with Ctrl+C. For development, append `--reload`.
+Open http://127.0.0.1:8000 for the ThreeUI Kibori workshop. Choose **Open Fabson** at any time or bookmark http://127.0.0.1:8000/workspace to go straight to your study tools. The workshop requires WebGL 2 and can take a while on software graphics. Its commission form is a demo and sends no data.
+
+The verified ThreeUI files are in `landing/src/shaders` and `landing/public`. FastAPI serves the sandboxed scene with a local copy of Three.js 0.169.0. A small script in `web/kibori-form.js` triggers the original local validation inside the sandbox, which blocks native form submissions. The React wrapper is prebuilt. To rebuild it after source changes, run `npm ci` and `npm run build` in `landing/`.
+
+The dashboard uses plain JavaScript and CSS. No Node build is required. Stop the server with Ctrl+C. For development, append `--reload`.
 
 If you already have a Chroma database or legacy memory.json, install **requirements.txt** instead. This also supports the original Streamlit chat via `python -m streamlit run app.py` inside the activated environment.
 
@@ -38,7 +42,7 @@ If you already have a Chroma database or legacy memory.json, install **requireme
 
 Set GROQ_API_KEY in your environment or a private .env file using .env.example as a template. Restart the server. MODEL and AGENT_NAME are optional. Choose a Groq model that supports function calls and JSON responses. Try asking “Make two flashcards about binary search and add a revision task.” Use **Teach a correction** on an AI reply to generate a structured lesson. Review or forget lessons under Memory.
 
-New workspaces use SQLite and keyword overlap for recall. Set FOXSAN_MEMORY=chroma for semantic retrieval with the full dependencies. Chroma downloads its model from chroma-onnx-models.s3.amazonaws.com on first embedding. Existing chroma_db/chroma.sqlite3 or memory.json selects Chroma by default. Switching modes changes the active fact and lesson store without copying data between them. Legacy notes.txt lines are imported once into SQLite on first use.
+New workspaces use SQLite and keyword overlap for recall. Set FABSON_MEMORY=chroma for semantic retrieval with the full dependencies. Chroma downloads its model from chroma-onnx-models.s3.amazonaws.com on first embedding. Existing chroma_db/chroma.sqlite3 or memory.json selects Chroma by default. Switching modes changes the active fact and lesson store without copying data between them. Legacy notes.txt lines are imported once into SQLite on first use.
 
 ## How the Python agent works
 
@@ -51,7 +55,7 @@ New workspaces use SQLite and keyword overlap for recall. Set FOXSAN_MEMORY=chro
 
 This app is single-user with no login. Keep it on loopback. Anyone with access to the server can view and modify the workspace. Groq receives AI questions, recent AI history, relevant memories, requested tool results and submitted feedback. Local slash commands are excluded from AI history, but their saved items can later be retrieved by tools or memory. Clear chat and delete saved items separately.
 
-Local records are unencrypted. Stop the app before backing up foxsan.sqlite3 (existing installations keep their original .sqlite3 filename) and, when applicable, chroma_db. Keep the live database outside synced folders. Store a closed backup or a source ZIP in OneDrive. Do not share .env, logs or personal study data with source code.
+Local records are unencrypted. Stop the app before backing up fabson.sqlite3 (existing installations keep their original .sqlite3 filename) and, when applicable, chroma_db. Keep the live database outside synced folders. Store a closed backup or a source ZIP in OneDrive. Do not share .env, logs or personal study data with source code.
 
 ## Tests
 

@@ -1,0 +1,3 @@
+# Keep the registered ThreeUI source byte-identical on Windows checkouts.
+landing/public/** -text
+landing/src/shaders/** -text

@@ -1,0 +1,26 @@
+html, body, #scene, .shader-frame { height: 100%; margin: 0; background: #0a0806; }
+.enter {
+  position: fixed;
+  z-index: 2;
+  top: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 15px;
+  font: 13px/16px system-ui, sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #f2ece2;
+  background: #21180fee;
+  border: 1px solid #c6ac83;
+  border-radius: 2px;
+}
+.enter:hover, .enter:focus-visible { color: #21180f; background: #f2ece2; }
+@media (max-width: 1000px) {
+  body { display: grid; grid-template-rows: 44px minmax(0, 1fr); }
+  .enter { position: static; transform: none; place-self: center; padding: 6px 14px; }
+  #scene { min-height: 0; }
+}
+.unsupported { margin: 0; padding: 40vh 24px 0; text-align: center; color: #f2ece2; font: 16px/1.5 system-ui, sans-serif; }

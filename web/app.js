@@ -50,7 +50,7 @@ function notify(text) {
 async function api(path, body, method = body ? "POST" : "GET") {
   const response = await fetch("/api/" + path, {
     method,
-    headers: { "Content-Type": "application/json", "X-Foxsan": "1" },
+    headers: { "Content-Type": "application/json", "X-Fabson": "1" },
     body: JSON.stringify(body),
   });
   if (!response.ok) {
@@ -374,7 +374,7 @@ async function perform(cmd, body) {
         throw Error("Maximum upload size is 5 MiB.");
       const res = await fetch(
         "/api/library?name=" + encodeURIComponent(body.file.name),
-        { method: "POST", headers: { "X-Foxsan": "1" }, body: body.file },
+        { method: "POST", headers: { "X-Fabson": "1" }, body: body.file },
       );
       if (!res.ok) {
         const err = await res.json();

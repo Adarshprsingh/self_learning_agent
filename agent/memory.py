@@ -167,7 +167,9 @@ def get_store():
     existing = (
         config.DB_PATH / "chroma.sqlite3"
     ).exists() or config.OLD_MEMORY_FILE.exists()
-    mode = os.getenv("FOXSAN_MEMORY") or os.getenv(
-        "NOVA_MEMORY", "chroma" if existing else "local"
+    mode = (
+        os.getenv("FABSON_MEMORY")
+        or os.getenv("FOXSAN_MEMORY")
+        or os.getenv("NOVA_MEMORY", "chroma" if existing else "local")
     )
     return MemoryStore() if mode == "chroma" else LocalMemory()

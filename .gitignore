@@ -6,3 +6,4 @@ notes.txt
 chroma_db/
 agent.log
 *.sqlite3*
+node_modules/

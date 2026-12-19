@@ -10,10 +10,11 @@ from . import config
 @contextmanager
 def database():
     # Reuse older databases in place, including SQLite sidecars.
-    path = config.BASE_DIR / "foxsan.sqlite3"
-    legacy = config.BASE_DIR / "nova.sqlite3"
-    if not path.exists() and legacy.exists():
-        path = legacy
+    path = config.BASE_DIR / "fabson.sqlite3"
+    for legacy in ("foxsan.sqlite3", "nova.sqlite3"):
+        if not path.exists() and (config.BASE_DIR / legacy).exists():
+            path = config.BASE_DIR / legacy
+            break
     with closing(sqlite3.connect(path, timeout=10)) as db:
         db.row_factory = sqlite3.Row
         with db:

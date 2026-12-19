@@ -19,10 +19,10 @@ class DocumentTests(unittest.TestCase):
         self.enterContext(
             patch.multiple(config, BASE_DIR=root, NOTES_FILE=root / "notes.txt")
         )
-        self.enterContext(patch.dict(os.environ, FOXSAN_MEMORY="local"))
+        self.enterContext(patch.dict(os.environ, FABSON_MEMORY="local"))
         get_store.cache_clear()
         self.addCleanup(get_store.cache_clear)
-        self.client = self.enterContext(TestClient(app, headers={"X-Foxsan": "1"}))
+        self.client = self.enterContext(TestClient(app, headers={"X-Fabson": "1"}))
 
     def test_lifecycle(self):
         for expected in (200, 422):

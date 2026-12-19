@@ -1,10 +1,11 @@
-"""Foxsan's single-user HTTP interface. Run on loopback."""
+"""Fabson's single-user HTTP interface. Run on loopback."""
 
 from datetime import date
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
@@ -16,7 +17,7 @@ from agent.memory import LocalMemory, get_store
 from agent.reflection import reflect
 from agent.tools import calculate, local_command
 
-app = FastAPI(title="Foxsan", version="2.1")
+app = FastAPI(title="Fabson", version="2.1")
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
@@ -32,12 +33,19 @@ class Entry(BaseModel):
 
 @app.middleware("http")
 async def protect(request: Request, call_next):
-    if request.method != "GET" and request.headers.get("x-foxsan") != "1":
+    if request.method != "GET" and request.headers.get("x-fabson") != "1":
         return JSONResponse({"detail": "Missing request header"}, status_code=403)
     response = await call_next(request)
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
     )
+    # Module and font requests from the sandbox have an opaque origin.
+    if (
+        request.url.path.startswith("/landing-pages/kibori-assets/")
+        or request.url.path == "/three.module.min.js"
+    ):
+        response.headers["Access-Control-Allow-Origin"] = "*"
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -107,7 +115,7 @@ def chat(item: Entry):
         workspace.add("turns", item.text, answer, " / ".join(trace))
         return {"trace": trace}
     if not config.API_KEY:
-        raise HTTPException(503, "Set GROQ_API_KEY and restart Foxsan to enable chat.")
+        raise HTTPException(503, "Set GROQ_API_KEY and restart Fabson to enable chat.")
     messages = new_conversation()
     with workspace.database() as db:
         history = db.execute(
@@ -169,4 +177,41 @@ def search(item: Entry):
     return library.search(item.text)
 
 
-app.mount("/", StaticFiles(directory=config.BASE_DIR / "web", html=True))
+WEB = Path(__file__).resolve().parent / "web"
+LANDING = WEB.parent / "landing" / "public" / "landing-pages"
+SCENE = (
+    (LANDING / "kibori.html")
+    .read_text(encoding="utf-8")
+    .replace(
+        "https://unpkg.com/three@0.169.0/build/three.module.min.js",
+        "/three.module.min.js",
+    )
+    .replace("</body>", '<script src="/kibori-form.js"></script></body>')
+)
+
+
+@app.get("/workspace", include_in_schema=False)
+def dashboard():
+    return FileResponse(WEB / "workspace.html")
+
+
+@app.get("/landing-pages/kibori.html", include_in_schema=False)
+def kibori():
+    # Keep the authored inline shaders and blob worker in an opaque origin,
+    # including when the document is opened outside the React iframe.
+    return HTMLResponse(
+        SCENE,
+        headers={
+            "Content-Security-Policy": (
+                "sandbox allow-scripts; default-src 'none'; frame-ancestors 'self'; "
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval'; worker-src blob:; "
+                "style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'"
+            )
+        },
+    )
+
+
+app.mount(
+    "/landing-pages/kibori-assets", StaticFiles(directory=LANDING / "kibori-assets")
+)
+app.mount("/", StaticFiles(directory=WEB, html=True))

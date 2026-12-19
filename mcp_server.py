@@ -5,7 +5,7 @@ from mcp.server.fastmcp import FastMCP
 from agent.library import search_documents
 from agent.tools import calculate, search_notes
 
-mcp = FastMCP("Foxsan")
+mcp = FastMCP("Fabson")
 mcp.tool()(search_documents)
 mcp.tool(description="Search the user's private study notes by keyword.")(search_notes)
 mcp.tool(description="Evaluate a basic arithmetic expression.")(calculate)

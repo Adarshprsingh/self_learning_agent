@@ -23,7 +23,7 @@ def response(text=None, arguments=None):
     return Obj(choices=[Obj(message=Obj(content=text, tool_calls=calls))])
 
 
-class FoxsanTest(unittest.TestCase):
+class FabsonTest(unittest.TestCase):
     def setUp(self):
         folder = self.enterContext(TemporaryDirectory())
         root = Path(folder)
@@ -32,19 +32,45 @@ class FoxsanTest(unittest.TestCase):
                 config, BASE_DIR=root, NOTES_FILE=root / "notes.txt", API_KEY=None
             )
         )
-        self.enterContext(patch.dict(os.environ, FOXSAN_MEMORY="local"))
+        self.enterContext(patch.dict(os.environ, FABSON_MEMORY="local"))
         get_store.cache_clear()
         self.addCleanup(get_store.cache_clear)
-        self.client = self.enterContext(TestClient(app, headers={"X-Foxsan": "1"}))
+        self.client = self.enterContext(TestClient(app, headers={"X-Fabson": "1"}))
 
     def state(self):
         return self.client.get("/api/state").json()
 
+    def test_landing_and_workspace(self):
+        root = self.client.get("/")
+        self.assertIn('href="/workspace"', root.text)
+        self.assertIn("frame-ancestors 'none'", root.headers["content-security-policy"])
+        self.assertIn('id="brand"', self.client.get("/workspace").text)
+        scene = self.client.get("/landing-pages/kibori.html")
+        self.assertIn("sandbox allow-scripts", scene.headers["content-security-policy"])
+        self.assertIn('"/three.module.min.js"', scene.text)
+        self.assertNotIn("https://unpkg.com", scene.text)
+        self.assertNotIn("allow-forms", scene.headers["content-security-policy"])
+        self.assertIn('src="/kibori-form.js"', scene.text)
+        self.assertEqual(self.client.get("/kibori-form.js").status_code, 200)
+        for path in ("/three.module.min.js", "/landing-pages/kibori-assets/art-0.svg"):
+            asset = self.client.get(path)
+            self.assertEqual(asset.status_code, 200)
+            self.assertEqual(asset.headers["access-control-allow-origin"], "*")
+        self.assertNotIn(
+            "access-control-allow-origin", self.client.get("/api/state").headers
+        )
+
+    def test_previous_brand_database(self):
+        workspace.add("tasks", "Saved task")
+        (config.BASE_DIR / "fabson.sqlite3").rename(config.BASE_DIR / "foxsan.sqlite3")
+        self.assertEqual(self.state()["tasks"][0]["text"], "Saved task")
+        self.assertFalse((config.BASE_DIR / "fabson.sqlite3").exists())
+
     def test_existing_database(self):
         workspace.add("tasks", "Keep this task")
-        (config.BASE_DIR / "foxsan.sqlite3").rename(config.BASE_DIR / "nova.sqlite3")
+        (config.BASE_DIR / "fabson.sqlite3").rename(config.BASE_DIR / "nova.sqlite3")
         self.assertEqual(self.state()["tasks"][0]["text"], "Keep this task")
-        self.assertFalse((config.BASE_DIR / "foxsan.sqlite3").exists())
+        self.assertFalse((config.BASE_DIR / "fabson.sqlite3").exists())
 
     def test_migration(self):
         config.NOTES_FILE.write_text("one\ntwo\n", encoding="utf8")
@@ -66,7 +92,7 @@ class FoxsanTest(unittest.TestCase):
         )
         self.assertEqual(
             self.client.post(
-                "/api/items/tasks", headers={"X-Foxsan": "0"}, json={"text": "x"}
+                "/api/items/tasks", headers={"X-Fabson": "0"}, json={"text": "x"}
             ).status_code,
             403,
         )
