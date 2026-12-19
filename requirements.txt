@@ -1,5 +1,3 @@
-openai
-python-dotenv
-pydantic
+-r requirements-web.txt
 chromadb
 streamlit

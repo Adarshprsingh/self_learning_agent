@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" preserveAspectRatio="xMaxYMid slice">
+<defs>
+<linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#281c62"/><stop offset=".58" stop-color="#7751dc"/><stop offset="1" stop-color="#ffb0a1"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#30216b"/><stop offset="1" stop-color="#30216b" stop-opacity="0"/></linearGradient>
+<linearGradient id="orb" x2=".25" y2="1"><stop stop-color="#fff4ce"/><stop offset="1" stop-color="#ffad99"/></linearGradient>
+<pattern id="stars" width="193" height="109" patternUnits="userSpaceOnUse"><path stroke="#fff" stroke-linecap="round" stroke-width="2" d="M32 24h0M76 103h0M159 50h0M99 69h0M134 6h0"/><path fill="#fff" d="M46 54q1 7 6 7-5 0-6 7-1-7-6-7 5 0 6-7"/></pattern>
+<filter id="noise"><feTurbulence baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h1100v300H0z"/>
+<path fill="url(#stars)" opacity=".65" d="M0 0h1100v300H0z"/>
+<g transform="translate(859 138) rotate(-19)">
+<g stroke="#fff" fill="none" opacity=".36"><ellipse rx="231" ry="65"/><ellipse rx="282" ry="92"/><circle cx="229" cy="8" r="5" fill="white"/></g>
+<circle r="84" fill="url(#orb)"/>
+<path d="M-81 -17C-300 2 0 75 165 10Q199 -11 81 -17" stroke="#fff5d9" stroke-width="5" fill="none"/>
+</g>
+<path fill="#ac78dc" d="M350 260L622 137 713 196 780 165 941 224 1100 120V300H350"/>
+<path fill="#7144bd" d="M300 300L583 164 660 190 762 227 869 205 919 219 1030 166 1100 183V300"/>
+<path fill="#47298e" d="M320 300L563 221 630 202 807 263 926 232 995 211 1100 153V300"/>
+<path fill="#271a5c" d="M320 300L630 255 694 261 793 280 954 245 1100 203V300"/>
+<path fill="url(#shade)" d="M0 0h780v300H0z"/>
+<path filter="url(#noise)" opacity=".085" d="M0 0h1100v300H0z"/>
+</svg>

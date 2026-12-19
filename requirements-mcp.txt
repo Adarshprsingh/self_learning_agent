@@ -1,0 +1,2 @@
+-r requirements-web.txt
+mcp>=1.12,<2

@@ -1,8 +1,9 @@
 import hashlib
 import json
 import logging
+import os
+from functools import lru_cache
 
-import chromadb
 from pydantic import BaseModel
 
 from . import config
@@ -22,6 +23,8 @@ def _make_id(text):
 
 class MemoryStore:
     def __init__(self):
+        import chromadb
+
         client = chromadb.PersistentClient(path=str(config.DB_PATH))
         self.facts = client.get_or_create_collection("facts")
         self.lessons = client.get_or_create_collection("lessons")
@@ -45,14 +48,14 @@ class MemoryStore:
 
     def add_fact(self, fact):
         self.facts.upsert(ids=[_make_id(fact)], documents=[fact])
-        log.info("Fact saved: %s", fact)
+        log.info("Fact saved")
 
     def add_lesson(self, question, lesson):
         doc = f"Situation: {question}. Avoid: {lesson.mistake}. Instead: {lesson.better_approach}"
         self.lessons.upsert(
             ids=[_make_id(doc)], documents=[doc], metadatas=[lesson.model_dump()]
         )
-        log.info("Lesson saved: %s", doc)
+        log.info("Lesson saved")
 
     # ----- searching by meaning -----
 
@@ -94,11 +97,77 @@ class MemoryStore:
         self.lessons.delete(ids=[lesson_id])
 
 
-_store = None
+class LocalMemory:
+    """Offline retrieval by shared query terms."""
+
+    @staticmethod
+    def _items(kind):
+        from .workspace import records
+
+        return records(kind)
+
+    def _save(self, kind, text, detail=""):
+        from .workspace import add
+
+        if not any(
+            r["text"] == text and r["detail"] == detail for r in self._items(kind)
+        ):
+            add(kind, text, detail)
+
+    def add_fact(self, fact):
+        self._save("facts", fact)
+
+    def add_lesson(self, question, lesson):
+        self._save("lessons", question, lesson.model_dump_json())
+
+    def list_facts(self):
+        return [(str(r["id"]), r["text"]) for r in self._items("facts")]
+
+    def list_lessons(self):
+        return [
+            (
+                str(r["id"]),
+                r["text"] + " → " + json.loads(r["detail"])["better_approach"],
+            )
+            for r in self._items("lessons")
+        ]
+
+    def delete_fact(self, key):
+        from .workspace import update
+
+        update("facts", key, "delete")
+
+    def delete_lesson(self, key):
+        from .workspace import update
+
+        update("lessons", key, "delete")
+
+    def _rank(self, kind, query, k):
+        import re
+
+        def words(text):
+            return set(re.findall(r"\w+", text.casefold()))
+
+        terms = words(query)
+
+        def score(row):
+            return len(terms & words(row["text"]))
+
+        return sorted(self._items(kind), key=score, reverse=True)[:k]
+
+    def relevant_facts(self, query, k=5):
+        return [r["text"] for r in self._rank("facts", query, k)]
+
+    def relevant_lessons(self, query, k=3):
+        return [json.loads(r["detail"]) for r in self._rank("lessons", query, k)]
 
 
+@lru_cache(maxsize=1)
 def get_store():
-    global _store
-    if _store is None:
-        _store = MemoryStore()
-    return _store
+    existing = (
+        config.DB_PATH / "chroma.sqlite3"
+    ).exists() or config.OLD_MEMORY_FILE.exists()
+    mode = os.getenv("FOXSAN_MEMORY") or os.getenv(
+        "NOVA_MEMORY", "chroma" if existing else "local"
+    )
+    return MemoryStore() if mode == "chroma" else LocalMemory()

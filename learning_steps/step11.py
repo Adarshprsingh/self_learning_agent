@@ -14,7 +14,7 @@ client = OpenAI(
 )
 
 MODEL = "openai/gpt-oss-20b"
-AGENT_NAME = "Nova"
+AGENT_NAME = "Foxsan"
 NOTES_FILE = "notes.txt"
 OLD_MEMORY_FILE = "memory.json"
 MAX_STEPS = 5

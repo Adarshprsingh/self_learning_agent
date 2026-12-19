@@ -5,3 +5,4 @@ memory.json
 notes.txt
 chroma_db/
 agent.log
+*.sqlite3*
